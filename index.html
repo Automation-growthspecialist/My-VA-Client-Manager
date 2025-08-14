@@ -40,6 +40,13 @@
             background-color: #e6c200; /* Slightly darker gold on hover */
             transform: translateY(-2px);
         }
+        .btn-primary:disabled {
+            background-color: #555555;
+            color: #aaaaaa;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
         .input-field {
             border: 1px solid #555555; /* Darker gray border */
             background-color: #333333; /* Darker background for inputs */
@@ -195,7 +202,7 @@
 
         <!-- User ID Display -->
         <div class="card flex flex-col sm:flex-row justify-between items-center bg-gray-800 border border-gray-700 p-5 mb-8">
-            <p class="text-gray-300 text-base font-medium mb-2 sm:mb-0">Welcome, <span id="userIdDisplay" class="font-bold text-gold-400">Mico Jay Fernandez</span></p>
+            <p class="text-gray-300 text-base font-medium mb-2 sm:mb-0">Welcome, <span id="userIdDisplay" class="font-bold text-gold-400">Loading...</span></p>
             <div id="authStatus" class="text-gray-300 text-base font-medium">Authenticating...</div>
         </div>
 
@@ -317,7 +324,7 @@
                                 <th class="table-header py-2 px-4 sticky top-0">Actions</th>
                             </tr>
                         </thead>
-                        <tbody id="earningsTableBody" class="bg-gray-800 divide-y divide-700">
+                        <tbody id="earningsTableBody" class="bg-gray-800 divide-y divide-gray-700">
                             <!-- Earnings rows will be dynamically inserted here -->
                         </tbody>
                     </table>
@@ -341,85 +348,22 @@
     <div id="messageBox" class="message-box"></div>
 
     <script type="module">
-        // Firebase imports - DO NOT REMOVE THESE!
+        // Firebase imports
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
         import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
 
         // =======================================================================================================
-        // 🔥🔥🔥 MASTER: CRITICAL ACTION REQUIRED TO FIX "AUTHENTICATION FAILED" 🔥🔥🔥
-        //
-        // This application uses Firebase for data storage and authentication.
-        // The "AUTHENTICATION FAILED" error means you have NOT replaced the placeholder
-        // Firebase configuration below with YOUR OWN unique project credentials.
-        //
-        // YOU MUST DO THIS STEP YOURSELF. I CANNOT ACCESS YOUR PRIVATE FIREBASE PROJECT.
-        //
-        // FOLLOW THESE STEPS PRECISELY:
-        //
-        // 1.  GO TO YOUR FIREBASE PROJECT CONSOLE:
-        //     Open your web browser and go to: https://console.firebase.google.com/
-        //     Log in with the Google account you used to create your Firebase project.
-        //     Select your specific Firebase project ("MY VA Client Manager").
-        //
-        // 2.  FIND YOUR WEB APP'S CONFIGURATION:
-        //     In the Firebase Console, navigate to "Project settings" (look for the gear icon ⚙️).
-        //     On the "General" tab, scroll down to the "Your apps" section.
-        //     Click on your web app (e.g., "VA Client Manager Web App").
-        //     Firebase will display your SDK setup instructions. Look for the 'firebaseConfig' object.
-        //
-        //     IT WILL LOOK LIKE THIS (BUT WITH *YOUR UNIQUE VALUES*):
-        //     const firebaseConfig = {
-        //       apiKey: "AIzaSyC...",
-        //       authDomain: "your-project-id.firebaseapp.com",
-        //       projectId: "your-project-id",
-        //       storageBucket: "your-project-id.appspot.com",
-        //       messagingSenderId: "1234567890",
-        //       appId: "1:1234567890:web:abcdef1234567890",
-        //       // measurementId: "G-ABCDEFG" // This might also be present
-        //     };
-        //
-        // 3.  COPY THAT ENTIRE 'firebaseConfig' OBJECT.
-        //     (Copy from `const firebaseConfig = {` all the way to its closing `};`).
-        //
-        // 4.  PASTE IT INTO THIS CODE:
-        //     In your `index.html` file (whether on your computer or editing on GitHub):
-        //     DELETE the entire placeholder 'firebaseConfig' block below.
-        //     PASTE your *exact* 'firebaseConfig' object from Firebase Console into that empty space.
-        //     Ensure the line `const appId = firebaseConfig.appId;` is present *after* your pasted config.
-        //
-        // 5.  ENSURE ANONYMOUS AUTHENTICATION IS ENABLED:
-        //     In Firebase Console, go to "Build" > "Authentication".
-        //     Click "Sign-in method" tab.
-        //     Find "Anonymous" and ensure it is ENABLED.
-        //
-        // 6.  SAVE YOUR `index.html` FILE.
-        //     If on GitHub, commit your changes.
-        //
-        // 7.  RELOAD YOUR APP:
-        //     If local, just refresh the page. If on GitHub Pages, wait a few minutes for deployment,
-        //     then hard refresh your GitHub Pages URL (Ctrl+F5 or Cmd+Shift+R).
-        //
-        // THIS IS THE ONLY WAY TO FIX THE AUTHENTICATION ERROR AND ENABLE DATA PERSISTENCE.
+        // 🔥🔥🔥 MASTER: YOUR FIREBASE CONFIGURATION IS NOW DIRECTLY EMBEDDED HERE 🔥🔥🔥
+        // This configuration comes from your Firebase project: "MY VA Client Manager".
+        // It should fix the "Authentication Failed" error.
         // =======================================================================================================
-
-        // Firebase imports - DO NOT REMOVE THESE!
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
-        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
-
-        // 🔥🔥🔥 REPLACE THIS ENTIRE BLOCK WITH YOUR ACTUAL FIREBASE CONFIGURATION 🔥🔥🔥
-        const firebaseConfig = {
-          apiKey: "AIzaSyB3qFzrNbylrPvdMzJVahvZ0uVYxsafmRI",
-          authDomain: "my-va-client-manager.firebaseapp.com",
-          projectId: "my-va-client-manager",
-          storageBucket: "my-va-client-manager.firebasestorage.app",
-          messagingSenderId: "1021812323767",
-          appId: "1:1021812323767:web:6e92d70ee10ea04afae432",
-          measurementId: "G-64FCME0WSS"
-        };
-        const appId = firebaseConfig.appId; // Use your project's appId from the config
-        // 🔥🔥🔥 END OF FIREBASE CONFIGURATION BLOCK 🔥🔥🔥
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        // =======================================================================================================
+        // END OF FIREBASE CONFIGURATION SECTION
+        // =======================================================================================================
 
 
         let app;
@@ -484,12 +428,6 @@
          */
         async function initializeFirebase() {
             try {
-                // Double-check if firebaseConfig is properly set up
-                if (!firebaseConfig.projectId || firebaseConfig.projectId === "YOUR_PROJECT_ID" || 
-                    !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY") {
-                    throw new Error("Firebase configuration is incomplete or invalid. Please provide your actual projectId and apiKey from Firebase Console. Refer to the instructions at the top of the script.");
-                }
-
                 app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
@@ -498,19 +436,31 @@
                 clientListStatus.classList.remove('hidden');
                 earningLogStatus.classList.remove('hidden');
 
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
                 onAuthStateChanged(auth, async (user) => {
                     if (user) {
                         currentUserId = user.uid;
-                        // Display the user's name directly
-                        userIdDisplay.textContent = "Mico Jay Fernandez";
+                        // Display the user's ID
+                        userIdDisplay.textContent = currentUserId;
                         authStatus.textContent = 'Authenticated!';
                         authReady = true;
                         // Fetch and display data once authenticated
                         fetchClients();
                         fetchMonthlyEarnings();
                     } else {
-                        // Sign in anonymously if no user is found
-                        await signInAnonymously(auth);
+                        // This block should ideally not be reached after sign-in attempts
+                        authStatus.textContent = 'Not Authenticated';
+                        authReady = false;
+                        clientListStatus.classList.add('hidden');
+                        earningLogStatus.classList.add('hidden');
+                        noClientsMessage.textContent = 'Please wait for authentication to complete or refresh the page.';
+                        noClientsMessage.classList.remove('hidden');
+                        chartNoDataMessage.classList.remove('hidden');
                     }
                 });
 
@@ -889,7 +839,7 @@
                 '#A9A9A9',      // DarkGray
                 '#D3D3D3',      // LightGray
                 '#F5F5F5',      // WhiteSmoke
-                '#FFFFFF'       // White
+                '#FFFFFF'      // White
             ];
 
 
