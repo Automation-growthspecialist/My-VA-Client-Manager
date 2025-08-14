@@ -187,7 +187,7 @@
         }
     </style>
 </head>
-<body class="antialiased">
+<body>
     <div class="container py-8">
         <h1 class="text-4xl font-extrabold text-center text-white mb-10">
             VA Client Management Hub
@@ -341,14 +341,86 @@
     <div id="messageBox" class="message-box"></div>
 
     <script type="module">
-        // Firebase imports
+        // Firebase imports - DO NOT REMOVE THESE!
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
-        import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, limit, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
 
-        // Global variables for Firebase config and app ID
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        // =======================================================================================================
+        // 🔥🔥🔥 MASTER: CRITICAL ACTION REQUIRED TO FIX "AUTHENTICATION FAILED" 🔥🔥🔥
+        //
+        // This application uses Firebase for data storage and authentication.
+        // The "AUTHENTICATION FAILED" error means you have NOT replaced the placeholder
+        // Firebase configuration below with YOUR OWN unique project credentials.
+        //
+        // YOU MUST DO THIS STEP YOURSELF. I CANNOT ACCESS YOUR PRIVATE FIREBASE PROJECT.
+        //
+        // FOLLOW THESE STEPS PRECISELY:
+        //
+        // 1.  GO TO YOUR FIREBASE PROJECT CONSOLE:
+        //     Open your web browser and go to: https://console.firebase.google.com/
+        //     Log in with the Google account you used to create your Firebase project.
+        //     Select your specific Firebase project ("MY VA Client Manager").
+        //
+        // 2.  FIND YOUR WEB APP'S CONFIGURATION:
+        //     In the Firebase Console, navigate to "Project settings" (look for the gear icon ⚙️).
+        //     On the "General" tab, scroll down to the "Your apps" section.
+        //     Click on your web app (e.g., "VA Client Manager Web App").
+        //     Firebase will display your SDK setup instructions. Look for the 'firebaseConfig' object.
+        //
+        //     IT WILL LOOK LIKE THIS (BUT WITH *YOUR UNIQUE VALUES*):
+        //     const firebaseConfig = {
+        //       apiKey: "AIzaSyC...",
+        //       authDomain: "your-project-id.firebaseapp.com",
+        //       projectId: "your-project-id",
+        //       storageBucket: "your-project-id.appspot.com",
+        //       messagingSenderId: "1234567890",
+        //       appId: "1:1234567890:web:abcdef1234567890",
+        //       // measurementId: "G-ABCDEFG" // This might also be present
+        //     };
+        //
+        // 3.  COPY THAT ENTIRE 'firebaseConfig' OBJECT.
+        //     (Copy from `const firebaseConfig = {` all the way to its closing `};`).
+        //
+        // 4.  PASTE IT INTO THIS CODE:
+        //     In your `index.html` file (whether on your computer or editing on GitHub):
+        //     DELETE the entire placeholder 'firebaseConfig' block below.
+        //     PASTE your *exact* 'firebaseConfig' object from Firebase Console into that empty space.
+        //     Ensure the line `const appId = firebaseConfig.appId;` is present *after* your pasted config.
+        //
+        // 5.  ENSURE ANONYMOUS AUTHENTICATION IS ENABLED:
+        //     In Firebase Console, go to "Build" > "Authentication".
+        //     Click "Sign-in method" tab.
+        //     Find "Anonymous" and ensure it is ENABLED.
+        //
+        // 6.  SAVE YOUR `index.html` FILE.
+        //     If on GitHub, commit your changes.
+        //
+        // 7.  RELOAD YOUR APP:
+        //     If local, just refresh the page. If on GitHub Pages, wait a few minutes for deployment,
+        //     then hard refresh your GitHub Pages URL (Ctrl+F5 or Cmd+Shift+R).
+        //
+        // THIS IS THE ONLY WAY TO FIX THE AUTHENTICATION ERROR AND ENABLE DATA PERSISTENCE.
+        // =======================================================================================================
+
+        // Firebase imports - DO NOT REMOVE THESE!
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp, setDoc } from "https://www.gstatic.com/firebasejs/10.6.0/firebase-firestore.js";
+
+        // 🔥🔥🔥 REPLACE THIS ENTIRE BLOCK WITH YOUR ACTUAL FIREBASE CONFIGURATION 🔥🔥🔥
+        const firebaseConfig = {
+          apiKey: "AIzaSyB3qFzrNbylrPvdMzJVahvZ0uVYxsafmRI",
+          authDomain: "my-va-client-manager.firebaseapp.com",
+          projectId: "my-va-client-manager",
+          storageBucket: "my-va-client-manager.firebasestorage.app",
+          messagingSenderId: "1021812323767",
+          appId: "1:1021812323767:web:6e92d70ee10ea04afae432",
+          measurementId: "G-64FCME0WSS"
+        };
+        const appId = firebaseConfig.appId; // Use your project's appId from the config
+        // 🔥🔥🔥 END OF FIREBASE CONFIGURATION BLOCK 🔥🔥🔥
+
 
         let app;
         let db;
@@ -412,6 +484,12 @@
          */
         async function initializeFirebase() {
             try {
+                // Double-check if firebaseConfig is properly set up
+                if (!firebaseConfig.projectId || firebaseConfig.projectId === "YOUR_PROJECT_ID" || 
+                    !firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY") {
+                    throw new Error("Firebase configuration is incomplete or invalid. Please provide your actual projectId and apiKey from Firebase Console. Refer to the instructions at the top of the script.");
+                }
+
                 app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
@@ -431,12 +509,8 @@
                         fetchClients();
                         fetchMonthlyEarnings();
                     } else {
-                        // Sign in anonymously if no user is found and no custom token is provided
-                        if (typeof __initial_auth_token !== 'undefined') {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } else {
-                            await signInAnonymously(auth);
-                        }
+                        // Sign in anonymously if no user is found
+                        await signInAnonymously(auth);
                     }
                 });
 
@@ -448,6 +522,7 @@
                 earningLogStatus.classList.add('hidden');
                 noClientsMessage.textContent = 'Failed to load data. Please check your connection or try again later.';
                 noClientsMessage.classList.remove('hidden');
+                chartNoDataMessage.classList.remove('hidden'); // Also hide chart data message on init error
             }
         }
 
@@ -460,6 +535,7 @@
                 return;
             }
 
+            // Path for user-specific private data
             const clientsCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/vaClients`);
             const q = query(clientsCollectionRef);
 
@@ -651,7 +727,7 @@
             try {
                 const earningsCollectionRef = collection(db, `artifacts/${appId}/users/${currentUserId}/monthlyEarnings`);
                 // Create a unique ID for the document based on start and end dates
-                const docId = `${earningData.startDate.toISOString().split('T')[0]}_${earningData.endDate.toISOString().split('T')[0]}`;
+                const docId = `${earningData.startDate.toISOString().split('T')[0]}_${earningData.endDate.toISOString().split('T')[0]}`; // YYYY-MM-DD_YYYY-MM-DD
                 await setDoc(doc(earningsCollectionRef, docId), earningData);
                 earningsForm.reset();
                 earningAmountInput.value = ''; // Clear amount
@@ -716,7 +792,7 @@
                 renderEarningsChart(earnings); // Render/update chart
             }, (error) => {
                 console.error("Error fetching earnings:", error);
-                showMessage(`Error fetching earnings: ${error.message}`, true);
+                showMessage(`Error fetching earnings: ${error.message}`, true); // Corrected to use error.message
                 earningLogStatus.classList.add('hidden');
                 noEarningsMessage.textContent = 'Failed to load earnings data.';
                 noEarningsMessage.classList.remove('hidden');
@@ -861,7 +937,7 @@
                                 label: function(context) {
                                     const label = context.label || '';
                                     const currentValue = context.raw;
-                                    const percentage = ((currentValue / totalEarnings) * 100).toFixed(2);
+                                    const percentage = (totalEarnings > 0) ? ((currentValue / totalEarnings) * 100).toFixed(2) : 0;
                                     return `${label}: $${currentValue.toFixed(2)} (${percentage}%)`;
                                 }
                             },
